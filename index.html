@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F3F5F9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="iTerra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>iTerra — işlək prototip</title>
+<meta name="claude:search" content="Clickable phone prototype of a travel booking app in Azerbaijani: search flights, hotels and tour packages, compare prices by date, pick a hotel on a list or map, choose a rate and pay in full or in four instalments, then see the booking confirmation and trips tab. Clean white cards on light grey with blue actions, shown in a phone frame on desktop and full screen on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+a{color:#1840E0;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform 120ms ease-out,background-color 120ms ease-out}
+button:active{transform:scale(0.97)}
+button:focus-visible,input:focus-visible{outline:3px solid #1840E0;outline-offset:2px}
+button:disabled:active{transform:none}
+.scroller{scrollbar-width:none;overscroll-behavior:contain}
+.scroller::-webkit-scrollbar{display:none}
+.rail{scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+@media (hover:hover) and (pointer:fine){a:hover{color:#0F2FB0}}
+html,body{margin:0;background:#E4E8F0;-webkit-text-size-adjust:100%}
+#stage{position:relative;display:flex;justify-content:center;align-items:flex-start;padding:20px 0;overflow:hidden}
+#app{position:relative;transform-origin:top left;flex-shrink:0;-webkit-transform-origin:top left}
+#app>div{box-shadow:0 20px 60px rgba(14,22,48,0.18);border-radius:44px}
+body.phone #stage{display:block;padding:0}
+body.phone #app>div{box-shadow:none;border-radius:0}
+#err{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#9A1C1C;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:10px 12px;border-radius:12px;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#fallback{font:14px/1.5 system-ui,sans-serif;color:#0E1630;padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<noscript><div style="font:16px/1.5 -apple-system,system-ui,sans-serif;color:#0E1630;background:#F3F5F9;padding:32px 24px;text-align:center"><b style="font-size:20px">iTerra prototipi</b><br><br>Bu fayl önizləmə rejimində açılıb və işləmir. Onu Safari-də açın.<br><br>Файл открыт в режиме предпросмотра, где не работают скрипты. Откройте его в Safari.</div></noscript>
+<div id="err" role="alert"></div>
+<div id="stage"><div id="app"><div id="fallback">iTerra prototipi yüklənir…</div></div></div>
+<template id="tpl">
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#F3F5F9;font-family:Inter,system-ui,sans-serif;color:#0E1630">
+<div class="scroller" ref="{{ scrollerRef }}" style="position:absolute;top:0;right:0;bottom:0;left:0;overflow-y:auto">
+
+<!-- ============ HOME ============ -->
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div style="padding:52px 20px 0 20px;display:flex;align-items:center;justify-content:space-between">
+    <button onClick="{{ h.profile }}" aria-label="Profil" style="width:44px;height:44px;border-radius:22px;border:1px solid #DDE2EC;background:#FFFFFF;font-weight:600;font-size:14px">EA</button>
+    <div style="display:flex;align-items:center;gap:6px">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L12 4 L19 19" fill="none" stroke="#1840E0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14" r="2.2" fill="#1840E0"/></svg>
+      <span style="font-family:'Inter Tight',Inter,sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.02em">iTerra</span>
+    </div>
+    <button onClick="{{ h.prices }}" aria-label="{{ bellLabel }}" style="width:44px;height:44px;border-radius:22px;border:1px solid #DDE2EC;background:#FFFFFF;display:flex;align-items:center;justify-content:center;position:relative">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+      <sc-if value="{{ alertOn }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:4px;background:#E5484D;border:2px solid #FFFFFF"></span></sc-if>
+    </button>
+  </div>
+
+  <h1 style="margin:22px 20px 16px 20px;font-family:'Inter Tight',Inter,sans-serif;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-0.025em">Hara gedirik, Elvin?</h1>
+
+  <div style="margin:0 16px;background:#FFFFFF;border-radius:24px;padding:8px 8px 16px 8px;box-shadow:0 8px 24px rgba(14,22,48,0.06)">
+    <div role="tablist" aria-label="Axtarış növü" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#F3F5F9;border-radius:16px;padding:4px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+        <button role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ tabFlight }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative;margin:12px 8px 0 8px;border:1px solid #868FA0;border-radius:16px">
+        <button onClick="{{ h.soon }}" aria-label="{{ fromLabel }}" style="display:block;width:100%;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid #E3E7EF;border-radius:16px 16px 0 0;background:transparent">
+          <span style="display:block;font-size:12px;color:#5A6478">Haradan</span>
+          <span style="display:block;font-size:16px;font-weight:600;margin-top:2px">{{ fromCity }} <span style="color:#5A6478;font-weight:500">· {{ fromCode }}</span></span>
+        </button>
+        <button onClick="{{ h.soon }}" aria-label="{{ toLabel }}" style="display:block;width:100%;text-align:left;padding:12px 16px;border:0;border-radius:0 0 16px 16px;background:transparent">
+          <span style="display:block;font-size:12px;color:#5A6478">Haraya</span>
+          <span style="display:block;font-size:16px;font-weight:600;margin-top:2px">{{ toCity }} <span style="color:#5A6478;font-weight:500">· {{ toCode }}</span></span>
+        </button>
+        <button onClick="{{ h.swap }}" aria-label="İstiqamətləri dəyiş" style="{{ swapStyle }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1840E0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+        </button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ tabHotel }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ h.soon }}" style="display:block;width:calc(100% - 16px);margin:12px 8px 0 8px;text-align:left;padding:12px 16px;border:1px solid #868FA0;border-radius:16px;background:#FFFFFF">
+        <span style="display:block;font-size:12px;color:#5A6478">Şəhər və ya otel</span>
+        <span style="display:block;font-size:16px;font-weight:600;margin-top:2px">Amsterdam, Niderland</span>
+      </button>
+    </sc-if>
+    <sc-if value="{{ tabTour }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ h.soon }}" style="display:block;width:calc(100% - 16px);margin:12px 8px 0 8px;text-align:left;padding:12px 16px;border:1px solid #868FA0;border-radius:16px;background:#FFFFFF">
+        <span style="display:block;font-size:12px;color:#5A6478">Bakıdan haraya</span>
+        <span style="display:block;font-size:16px;font-weight:600;margin-top:2px">İstənilən istiqamət</span>
+      </button>
+    </sc-if>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 8px 0 8px">
+      <button onClick="{{ h.soon }}" style="text-align:left;border:1px solid #868FA0;border-radius:16px;background:#FFFFFF;padding:12px 16px">
+        <span style="display:block;font-size:12px;color:#5A6478">{{ dateLabel }}</span>
+        <span style="display:block;font-size:15px;font-weight:600;margin-top:2px">{{ dateValue }}</span>
+      </button>
+      <button onClick="{{ h.soon }}" style="text-align:left;border:1px solid #868FA0;border-radius:16px;background:#FFFFFF;padding:12px 16px">
+        <span style="display:block;font-size:12px;color:#5A6478">{{ paxLabel }}</span>
+        <span style="display:block;font-size:15px;font-weight:600;margin-top:2px">{{ paxValue }}</span>
+      </button>
+    </div>
+
+    <button onClick="{{ h.search }}" style="width:calc(100% - 16px);margin:12px 8px 0 8px;height:52px;border:0;border-radius:16px;background:#1840E0;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>{{ searchLabel }}</button>
+  </div>
+
+  <button onClick="{{ h.flights }}" style="width:358px;margin:12px 16px 0 16px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:#FFFFFF;border:1px solid #E3E7EF;text-align:left">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6478" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:12px;color:#5A6478">Son axtarışı davam et</span><span style="display:block;font-size:14px;font-weight:600">Bakı → Amsterdam · 23–27 dek</span></span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+
+  <div style="margin:28px 20px 12px 20px;display:flex;align-items:center;justify-content:space-between">
+    <h2 style="margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.015em">Tur paketləri</h2>
+    <button onClick="{{ h.tours }}" style="height:44px;padding:0 4px;border:0;background:transparent;font-size:14px;font-weight:600;color:#1840E0">Hamısı</button>
+  </div>
+  <div class="rail" style="display:flex;gap:12px;padding:0 16px;overflow-x:auto;scroll-padding-left:16px">
+    <sc-for list="{{ tours }}" as="tr" hint-placeholder-count="2">
+      <button onClick="{{ h.soonTour }}" style="flex:0 0 270px;scroll-snap-align:start;text-align:left;padding:0;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #E3E7EF">
+        <span style="{{ tr.imgStyle }}">{{ tr.img }}</span>
+        <span style="display:block;padding:14px 16px 16px 16px">
+          <span style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700;font-size:17px">{{ tr.city }}</span><span style="font-size:12px;color:#5A6478">{{ tr.dates }}</span></span>
+          <span style="display:block;font-size:13px;color:#4A5468;margin-top:2px">{{ tr.what }}</span>
+          <span style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px">
+            <span><span style="display:block;font-size:20px;font-weight:700">{{ tr.price }}</span><span style="font-size:12px;color:#5A6478">2 nəfər üçün, cəmi</span></span>
+            <span style="font-size:12px;font-weight:600;color:#0A6B52;background:#E3F4EE;border-radius:8px;padding:5px 8px">{{ tr.inst }}</span>
+          </span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="height:120px"></div>
+</sc-if>
+
+<!-- ============ TOURS ============ -->
+<sc-if value="{{ isTours }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:52px 16px 0 16px;display:flex;align-items:center;gap:12px">
+    <button onClick="{{ h.home }}" aria-label="Geri" style="width:44px;height:44px;border-radius:22px;border:1px solid #E3E7EF;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <h1 style="margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:22px;font-weight:700">Tur paketləri</h1>
+  </div>
+  <div style="font-size:13px;color:#5A6478;padding:12px 16px">Bakıdan · uçuş + otel · qiymətlər 2 nəfər üçün</div>
+  <div style="display:flex;flex-direction:column;gap:12px;padding:0 16px 40px 16px">
+    <sc-for list="{{ tours }}" as="tr" hint-placeholder-count="2">
+      <button onClick="{{ h.soonTour }}" style="text-align:left;padding:0;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #E3E7EF">
+        <span style="{{ tr.imgStyle }}">{{ tr.img }}</span>
+        <span style="display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px 16px 16px">
+          <span><span style="display:block;font-weight:700;font-size:17px">{{ tr.city }}</span><span style="display:block;font-size:13px;color:#4A5468;margin-top:2px">{{ tr.what }} · {{ tr.dates }}</span></span>
+          <span style="text-align:right"><span style="display:block;font-size:19px;font-weight:700">{{ tr.price }}</span><span style="font-size:12px;font-weight:600;color:#0A6B52">{{ tr.inst }}</span></span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+</sc-if>
+
+<!-- ============ FLIGHTS ============ -->
+<sc-if value="{{ isFlights }}" hint-placeholder-val="{{ false }}">
+  <div style="background:#FFFFFF;padding:52px 16px 16px 16px;border-bottom:1px solid #E3E7EF">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button onClick="{{ h.home }}" aria-label="Geri" style="width:44px;height:44px;border-radius:22px;border:0;background:#F3F5F9;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div style="flex:1;min-width:0">
+        <h1 style="margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:19px;font-weight:700">{{ routeTitle }}</h1>
+        <div style="font-size:13px;color:#5A6478;margin-top:2px">{{ flightSub }}</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;font-size:12px;color:#5A6478">Gediş tarixinə görə ən aşağı qiymət, ₼ · yaşıl ox — ən ucuz gün</div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="5">
+        <button aria-pressed="{{ d.sel }}" aria-label="{{ d.aria }}" onClick="{{ d.pick }}" style="{{ d.style }}">
+          <span style="{{ d.topStyle }}">{{ d.label }}</span>
+          <span style="display:flex;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:700;margin-top:2px">
+            <sc-if value="{{ d.cheap }}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0A6B52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></sc-if>{{ d.price }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;padding:14px 16px 4px 16px">
+    <sc-for list="{{ sorts }}" as="s" hint-placeholder-count="3">
+      <button aria-pressed="{{ s.sel }}" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button>
+    </sc-for>
+  </div>
+  <div style="padding:6px 16px 10px 16px;font-size:12px;color:#5A6478">{{ flightCount }} · qiymətlər 2 nəfər üçün, gediş-dönüş, vergilər daxil</div>
+
+  <div style="display:flex;flex-direction:column;gap:12px;padding:0 16px">
+    <sc-for list="{{ flightList }}" as="f" hint-placeholder-count="3">
+      <button onClick="{{ f.pick }}" aria-label="{{ f.aria }}" style="text-align:left;background:#FFFFFF;border-radius:20px;border:1px solid #E3E7EF;padding:16px">
+        <span style="display:flex;justify-content:space-between;align-items:center;min-height:28px">
+          <span style="display:flex;align-items:center;gap:8px"><span style="{{ f.logoStyle }}">{{ f.letter }}</span><span style="font-size:13px;color:#4A5468">{{ f.air }}</span></span>
+          <sc-if value="{{ f.hasTag }}" hint-placeholder-val="{{ false }}"><span style="{{ f.tagStyle }}">{{ f.tag }}</span></sc-if>
+        </span>
+        <span style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:14px">
+          <span><span style="display:block;font-size:20px;font-weight:700">{{ f.dep }}</span><span style="font-size:12px;color:#5A6478">{{ f.depCode }}</span></span>
+          <span style="text-align:center"><span style="display:block;font-size:12px;color:#5A6478">{{ f.dur }}</span><span style="display:block;height:2px;background:#DDE2EC;margin:5px 0"></span><span style="{{ f.stopStyle }}">{{ f.stops }}</span></span>
+          <span style="text-align:right"><span style="display:block;font-size:20px;font-weight:700">{{ f.arr }}<sc-if value="{{ f.plus }}" hint-placeholder-val="{{ false }}"><sup style="font-size:11px;color:#9A4A06">+1</sup></sc-if></span><span style="font-size:12px;color:#5A6478">{{ f.arrCode }}</span></span>
+        </span>
+        <span style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;padding-top:12px;border-top:1px dashed #DDE2EC">
+          <span style="font-size:12px;color:#4A5468">{{ f.bag }}</span>
+          <span style="text-align:right"><span style="display:block;font-size:20px;font-weight:700">{{ f.price }}</span><span style="font-size:12px;color:#0A6B52;font-weight:600">{{ f.inst }}</span></span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="height:120px"></div>
+</sc-if>
+
+<!-- ============ HOTELS ============ -->
+<sc-if value="{{ isHotels }}" hint-placeholder-val="{{ false }}">
+  <div style="background:#FFFFFF;padding:52px 16px 14px 16px;border-bottom:1px solid #E3E7EF">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <button onClick="{{ h.hotelsBack }}" aria-label="Geri" style="width:44px;height:44px;border-radius:22px;border:0;background:#F3F5F9;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div role="tablist" aria-label="Görünüş" style="display:flex;background:#F3F5F9;border-radius:14px;padding:3px">
+        <button role="tab" aria-selected="{{ listSel }}" onClick="{{ h.viewList }}" style="{{ listTabStyle }}">Siyahı</button>
+        <button role="tab" aria-selected="{{ mapSel }}" onClick="{{ h.viewMap }}" style="{{ mapTabStyle }}">Xəritə</button>
+      </div>
+      <div style="width:44px"></div>
+    </div>
+    <sc-if value="{{ flightPicked }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:#0A6B52;background:#E3F4EE;border-radius:12px;padding:8px 12px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A6B52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+        <span>Uçuş seçildi: {{ flightShort }}</span>
+      </div>
+    </sc-if>
+    <h1 style="margin:12px 0 0 0;font-family:'Inter Tight',Inter,sans-serif;font-size:28px;font-weight:700;letter-spacing:-0.025em">Amsterdam</h1>
+    <div style="margin-top:2px;font-size:14px;color:#4A5468">23–27 dek · 2 qonaq · 1 otaq</div>
+  </div>
+
+  <div style="display:flex;gap:8px;padding:14px 16px 4px 16px">
+    <button aria-pressed="{{ freeSel }}" onClick="{{ h.toggleFree }}" style="{{ freeStyle }}">
+      <sc-if value="{{ freeOnly }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if>Pulsuz ləğv</button>
+    <button aria-pressed="{{ scoreSel }}" onClick="{{ h.toggleScore }}" style="{{ scoreStyle }}">
+      <sc-if value="{{ scoreOnly }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if>Bal 8,5+</button>
+  </div>
+  <div style="padding:6px 16px 10px 16px;font-size:12px;color:#5A6478">{{ hotelCount }} · qiymət 4 gecə üçün, vergi və rüsumlar daxil</div>
+
+  <sc-if value="{{ listView }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:12px;padding:0 16px">
+      <sc-for list="{{ hotelList }}" as="ho" hint-placeholder-count="3">
+        <div style="position:relative">
+          <button onClick="{{ ho.open }}" style="width:100%;display:flex;gap:12px;text-align:left;background:#FFFFFF;border-radius:20px;border:1px solid #E3E7EF;padding:10px">
+            <span style="{{ ho.thumbStyle }}">{{ ho.short }}</span>
+            <span style="flex:1;min-width:0;padding:2px 44px 2px 0;display:flex;flex-direction:column;min-height:120px">
+              <span style="font-weight:700;font-size:15px">{{ ho.name }}</span>
+              <span style="font-size:12px;color:#4A5468;margin-top:2px">{{ ho.kind }} · {{ ho.area }}</span>
+              <span style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="min-width:30px;height:24px;border-radius:8px 8px 8px 2px;background:#1840E0;color:#FFFFFF;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center">{{ ho.score }}</span><span style="font-size:12px;color:#4A5468">{{ ho.word }} · {{ ho.reviews }} rəy</span></span>
+              <span style="{{ ho.freeStyle }}">{{ ho.freeTxt }}</span>
+              <span style="margin-top:auto;text-align:right"><span style="font-size:18px;font-weight:700">{{ ho.price }}</span> <span style="font-size:12px;color:#5A6478">/ 4 gecə</span></span>
+            </span>
+          </button>
+          <button onClick="{{ ho.fav }}" aria-pressed="{{ ho.favSel }}" aria-label="{{ ho.favLabel }}" style="position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:22px;border:0;background:transparent;display:flex;align-items:center;justify-content:center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="{{ ho.heartFill }}" stroke="{{ ho.heartStroke }}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+          </button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noHotels }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center;padding:40px 24px;color:#4A5468;font-size:14px">Bu filtrlərə uyğun otel yoxdur.<br><button onClick="{{ h.clearFilters }}" style="margin-top:12px;height:44px;padding:0 18px;border-radius:22px;border:1px solid #868FA0;background:#FFFFFF;font-weight:600">Filtrləri sıfırla</button></div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ mapView }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;height:520px;border-radius:20px;overflow:hidden;position:relative;background:#E7ECE4;border:1px solid #D5DCD2">
+      <svg width="358" height="520" viewBox="0 0 358 520" aria-hidden="true" style="position:absolute;inset:0">
+        <path d="M-10 140 C 80 120, 160 200, 370 170" stroke="#FFFFFF" stroke-width="10" fill="none"/>
+        <path d="M60 -10 C 90 160, 40 320, 110 530" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+        <path d="M-10 380 C 120 350, 240 420, 370 360" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+        <path d="M250 -10 C 230 140, 300 300, 260 530" stroke="#FFFFFF" stroke-width="6" fill="none"/>
+        <path d="M150 230 C 180 210, 220 240, 210 280 C 200 320, 150 320, 140 290 C 130 260, 130 245, 150 230 Z" fill="#B9D3E3"/>
+        <text x="170" y="350" font-size="12" fill="#3E5040" font-family="Inter, sans-serif">Centrum</text>
+      </svg>
+      <sc-for list="{{ hotelList }}" as="ho" hint-placeholder-count="3">
+        <button onClick="{{ ho.open }}" aria-label="{{ ho.pinLabel }}" style="{{ ho.pinStyle }}">{{ ho.price }}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <div style="height:60px"></div>
+</sc-if>
+
+<!-- ============ HOTEL ============ -->
+<sc-if value="{{ isHotel }}" hint-placeholder-val="{{ false }}">
+  <div style="position:relative;height:280px">
+    <div style="{{ hotelHeroStyle }}">{{ hotelHeroLabel }}</div>
+    <div style="position:absolute;top:48px;left:16px;right:16px;display:flex;justify-content:space-between">
+      <button onClick="{{ h.hotels }}" aria-label="Geri" style="width:44px;height:44px;border-radius:22px;border:0;background:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(14,22,48,0.15)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button onClick="{{ hotelFav }}" aria-pressed="{{ hotelFavSel }}" aria-label="{{ hotelFavLabel }}" style="width:44px;height:44px;border-radius:22px;border:0;background:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(14,22,48,0.15)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="{{ hotelHeartFill }}" stroke="{{ hotelHeartStroke }}" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+    </div>
+  </div>
+  <div style="position:relative;margin-top:-24px;background:#F3F5F9;border-radius:24px 24px 0 0;padding:20px 16px 0 16px">
+    <div style="font-size:13px;color:#4A5468">{{ hotel.kind }} · {{ hotel.area }}</div>
+    <h1 style="margin:4px 0 0 0;font-family:'Inter Tight',Inter,sans-serif;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-0.02em">{{ hotel.name }}</h1>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button onClick="{{ h.soon }}" style="flex:1;display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:16px;padding:10px 12px;text-align:left">
+        <span style="min-width:38px;height:34px;border-radius:10px 10px 10px 2px;background:#1840E0;color:#FFFFFF;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center">{{ hotel.score }}</span>
+        <span style="line-height:1.25"><span style="display:block;font-weight:600;font-size:14px">{{ hotel.word }}</span><span style="font-size:12px;color:#1840E0;font-weight:600">{{ hotel.reviews }} rəy</span></span>
+      </button>
+      <button onClick="{{ h.viewMapFromHotel }}" style="flex:1;display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:16px;padding:10px 12px;text-align:left">
+        <span style="width:34px;height:34px;border-radius:10px;background:#EAF0FF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1840E0" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
+        <span style="line-height:1.25"><span style="display:block;font-weight:600;font-size:14px">{{ hotel.area }}</span><span style="font-size:12px;color:#1840E0;font-weight:600">Xəritədə göstər</span></span>
+      </button>
+    </div>
+    <div style="margin-top:12px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:12px;align-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><span style="display:block;font-size:15px;font-weight:600">23 – 27 dekabr · 4 gecə</span><span style="font-size:13px;color:#5A6478">2 qonaq · 1 otaq</span></span></div>
+      <div style="height:1px;background:#E3E7EF"></div>
+      <div style="display:flex;gap:12px;align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ hotelPolicyColor }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span style="font-size:14px;line-height:1.4">{{ hotelPolicy }}</span></div>
+    </div>
+    <h2 style="margin:22px 0 10px 0;font-size:16px;font-weight:700">Oteldə nə var</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span style="height:36px;padding:0 12px;border-radius:12px;background:#FFFFFF;border:1px solid #E3E7EF;font-size:13px;display:flex;align-items:center">Pulsuz Wi‑Fi</span>
+      <span style="height:36px;padding:0 12px;border-radius:12px;background:#FFFFFF;border:1px solid #E3E7EF;font-size:13px;display:flex;align-items:center">Fitnes</span>
+      <span style="height:36px;padding:0 12px;border-radius:12px;background:#FFFFFF;border:1px solid #E3E7EF;font-size:13px;display:flex;align-items:center">Restoran</span>
+      <span style="height:36px;padding:0 12px;border-radius:12px;background:#FFFFFF;border:1px solid #E3E7EF;font-size:13px;display:flex;align-items:center">24/7 qəbul</span>
+    </div>
+  </div>
+  <div style="height:150px"></div>
+</sc-if>
+
+<!-- ============ RATES ============ -->
+<sc-if value="{{ isRates }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:52px 16px 0 16px;display:flex;align-items:center;gap:12px">
+    <button onClick="{{ h.hotel }}" aria-label="Geri" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;border:1px solid #E3E7EF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div style="flex:1;min-width:0">
+      <h1 style="margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:19px;font-weight:700">Otaq və tarif</h1>
+      <div style="font-size:13px;color:#5A6478">{{ hotel.name }} · 4 gecə</div>
+    </div>
+  </div>
+  <div style="margin:16px 16px 0 16px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;padding:14px 16px">
+    <div style="font-weight:700;font-size:17px">Delüks iki nəfərlik otaq</div>
+    <div style="font-size:13px;color:#4A5468;margin-top:2px">28 m² · 1 böyük çarpayı · 2 qonaq</div>
+  </div>
+  <h2 style="margin:20px 16px 10px 16px;font-size:16px;font-weight:700">Tarifi seçin</h2>
+  <div role="radiogroup" aria-label="Tariflər" style="display:flex;flex-direction:column;gap:10px;padding:0 16px">
+    <sc-for list="{{ rates }}" as="r" hint-placeholder-count="3">
+      <button role="radio" aria-checked="{{ r.checked }}" onClick="{{ r.pick }}" style="{{ r.boxStyle }}">
+        <span style="{{ r.dotStyle }}"><span style="{{ r.dotInner }}"></span></span>
+        <span style="flex:1;min-width:0;text-align:left">
+          <span style="display:block;font-weight:600;font-size:15px">{{ r.name }}</span>
+          <span style="{{ r.condStyle }}">{{ r.cond }}</span>
+          <span style="display:block;font-size:13px;color:#4A5468;margin-top:1px">{{ r.meal }}</span>
+        </span>
+        <span style="text-align:right"><span style="display:block;font-weight:700;font-size:18px">{{ r.price }}</span><span style="display:block;font-size:12px;font-weight:600;color:#0A6B52;margin-top:2px">{{ r.inst }}</span></span>
+      </button>
+    </sc-for>
+  </div>
+  <sc-if value="{{ rateWarn }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:12px 16px 0 16px;display:flex;gap:10px;padding:12px 14px;border-radius:16px;background:#FFF3E6;border:1px solid #F3C997;font-size:13px;line-height:1.4;color:#6B3A07">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A4A06" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>
+      <span>Bu tarif geri qaytarılmır. Səfəri ləğv etsəniz də, hissə-hissə ödənişləri axıra qədər ödəməli olacaqsınız.</span>
+    </div>
+  </sc-if>
+  <div style="height:150px"></div>
+</sc-if>
+
+<!-- ============ CHECKOUT ============ -->
+<sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:52px 16px 0 16px;display:flex;align-items:center;gap:12px">
+    <button onClick="{{ h.rates }}" aria-label="Geri" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;border:1px solid #E3E7EF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1630" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <h1 style="margin:0;flex:1;font-family:'Inter Tight',Inter,sans-serif;font-size:19px;font-weight:700">Ödəniş</h1>
+  </div>
+  <div style="margin:16px 16px 0 16px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;padding:6px 16px">
+    <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+      <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF1F6">
+        <span style="min-width:0"><span style="display:block;font-size:14px;font-weight:600">{{ l.title }}</span><span style="display:block;font-size:12px;color:#4A5468;margin-top:2px">{{ l.sub }}</span></span>
+        <span style="font-size:14px;font-weight:600;white-space:nowrap">{{ l.price }}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;justify-content:space-between;padding:12px 0 10px 0;font-size:16px;font-weight:700"><span>Cəmi</span><span>{{ totalTxt }}</span></div>
+  </div>
+
+  <h2 style="margin:20px 16px 10px 16px;font-size:16px;font-weight:700">Necə ödəyirsiniz?</h2>
+  <div role="radiogroup" aria-label="Ödəniş üsulu" style="display:flex;flex-direction:column;gap:10px;padding:0 16px">
+    <sc-for list="{{ payOpts }}" as="p" hint-placeholder-count="2">
+      <button role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" style="{{ p.boxStyle }}">
+        <span style="{{ p.dotStyle }}"><span style="{{ p.dotInner }}"></span></span>
+        <span style="flex:1;text-align:left"><span style="display:block;font-weight:600;font-size:15px">{{ p.name }}</span><span style="font-size:13px;color:#4A5468">{{ p.sub }}</span></span>
+      </button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ payInst }}" hint-placeholder-val="{{ true }}">
+    <div style="margin:12px 16px 0 16px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;padding:14px 16px">
+      <div style="font-size:13px;font-weight:600;color:#4A5468;margin-bottom:8px">Ödəniş planı</div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+        <sc-for list="{{ schedule }}" as="sc" hint-placeholder-count="4">
+          <div style="{{ sc.style }}"><div style="{{ sc.labelStyle }}">{{ sc.when }}</div><div style="font-size:13px;font-weight:700;margin-top:2px">{{ sc.amount }}</div></div>
+        </sc-for>
+      </div>
+      <dl style="margin:12px 0 0 0;display:grid;grid-template-columns:1fr auto;row-gap:6px;font-size:13px">
+        <dt style="color:#4A5468">Kredit təminatçısı</dt><dd style="margin:0;font-weight:600">[Bank adı]</dd>
+        <dt style="color:#4A5468">İllik faiz</dt><dd style="margin:0;font-weight:600">[X%]</dd>
+        <dt style="color:#4A5468">Ümumi ödəniləcək</dt><dd style="margin:0;font-weight:600">{{ totalTxt }} + faiz</dd>
+      </dl>
+      <sc-if value="{{ nonRefInst }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:10px;font-size:12px;line-height:1.4;color:#6B3A07;background:#FFF3E6;border-radius:10px;padding:8px 10px">Otel tarifi geri qaytarılmır: ləğv etsəniz də hissələr ödənilir.</div>
+      </sc-if>
+      <label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px;font-size:13px;line-height:1.4;cursor:pointer">
+        <input type="checkbox" checked="{{ agreed }}" onChange="{{ h.toggleAgree }}" style="width:22px;height:22px;margin:0;accent-color:#1840E0;flex-shrink:0">
+        <span>Ödəniş planının şərtlərini oxudum və razıyam</span>
+      </label>
+    </div>
+  </sc-if>
+  <div style="height:170px"></div>
+</sc-if>
+
+<!-- ============ DONE ============ -->
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:96px 24px 0 24px;text-align:center">
+    <div style="width:72px;height:72px;border-radius:36px;background:#E3F4EE;margin:0 auto;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0A6B52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+    <h1 style="margin:20px 0 6px 0;font-family:'Inter Tight',Inter,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em">Bron təsdiqləndi</h1>
+    <div style="font-size:14px;color:#4A5468;line-height:1.45">Təsdiq məktubu elvin@[email] ünvanına göndərildi.<br>Bron kodu: <b style="color:#0E1630;font-weight:700;letter-spacing:0.04em">ITR-7K4Q2</b></div>
+  </div>
+  <div style="margin:24px 16px 0 16px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;padding:6px 16px">
+    <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+      <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF1F6">
+        <span style="min-width:0"><span style="display:block;font-size:14px;font-weight:600">{{ l.title }}</span><span style="display:block;font-size:12px;color:#4A5468;margin-top:2px">{{ l.sub }}</span></span>
+        <span style="font-size:14px;font-weight:600;white-space:nowrap">{{ l.price }}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;justify-content:space-between;padding:12px 0 10px 0;font-size:15px;font-weight:700"><span>{{ paidLabel }}</span><span>{{ paidTxt }}</span></div>
+  </div>
+  <div style="padding:20px 16px 0 16px;display:flex;flex-direction:column;gap:10px">
+    <button onClick="{{ h.trips }}" style="height:52px;border:0;border-radius:16px;background:#1840E0;color:#FFFFFF;font-weight:600;font-size:16px">Səfərlərimə bax</button>
+    <button onClick="{{ h.restart }}" style="height:52px;border:1px solid #868FA0;border-radius:16px;background:#FFFFFF;font-weight:600;font-size:16px">Əsas səhifə</button>
+  </div>
+  <div style="height:60px"></div>
+</sc-if>
+
+<!-- ============ TRIPS / FAVS / PRICES / PROFILE ============ -->
+<sc-if value="{{ isTrips }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin:0;padding:60px 20px 16px 20px;font-family:'Inter Tight',Inter,sans-serif;font-size:28px;font-weight:700">Səfərlərim</h1>
+  <sc-if value="{{ booked }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;overflow:hidden">
+      <div style="background:#0E1630;color:#FFFFFF;padding:16px">
+        <div style="font-size:12px;opacity:0.85">23 – 27 dekabr · ITR-7K4Q2</div>
+        <div style="font-family:'Inter Tight',Inter,sans-serif;font-size:22px;font-weight:700;margin-top:4px">Amsterdam</div>
+      </div>
+      <div style="padding:6px 16px">
+        <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+          <div style="padding:10px 0;border-bottom:1px solid #EEF1F6"><div style="font-size:14px;font-weight:600">{{ l.title }}</div><div style="font-size:12px;color:#4A5468;margin-top:2px">{{ l.sub }}</div></div>
+        </sc-for>
+        <div style="padding:10px 0;font-size:13px;color:#0A6B52;font-weight:600">{{ tripPayNote }}</div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ noTrips }}" hint-placeholder-val="{{ true }}">
+    <div style="text-align:center;padding:60px 32px;color:#4A5468;font-size:14px;line-height:1.5">Hələ səfəriniz yoxdur.<br>Bron etdiyiniz uçuş və otellər burada görünəcək.<br><button onClick="{{ h.home }}" style="margin-top:16px;height:48px;padding:0 20px;border:0;border-radius:14px;background:#1840E0;color:#FFFFFF;font-weight:600">Axtarışa başla</button></div>
+  </sc-if>
+  <div style="height:120px"></div>
+</sc-if>
+
+<sc-if value="{{ isFavs }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin:0;padding:60px 20px 16px 20px;font-family:'Inter Tight',Inter,sans-serif;font-size:28px;font-weight:700">Seçilmişlər</h1>
+  <div style="display:flex;flex-direction:column;gap:10px;padding:0 16px">
+    <sc-for list="{{ favList }}" as="fv" hint-placeholder-count="1">
+      <button onClick="{{ fv.open }}" style="display:flex;gap:12px;align-items:center;text-align:left;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:18px;padding:10px">
+        <span style="{{ fv.miniStyle }}"></span>
+        <span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:15px">{{ fv.name }}</span><span style="font-size:12px;color:#4A5468">{{ fv.area }} · {{ fv.score }} bal</span></span>
+        <span style="font-weight:700;font-size:15px">{{ fv.price }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <sc-if value="{{ noFavs }}" hint-placeholder-val="{{ true }}">
+    <div style="text-align:center;padding:60px 32px;color:#4A5468;font-size:14px;line-height:1.5">Seçilmiş otel yoxdur.<br>Otel kartındakı ürəyə toxunun.</div>
+  </sc-if>
+  <div style="height:120px"></div>
+</sc-if>
+
+<sc-if value="{{ isPrices }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin:0;padding:60px 20px 16px 20px;font-family:'Inter Tight',Inter,sans-serif;font-size:28px;font-weight:700">Qiymət izləmə</h1>
+  <sc-if value="{{ alertOn }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;padding:16px;display:flex;align-items:center;gap:12px">
+      <span style="flex:1"><span style="display:block;font-weight:600;font-size:15px">{{ routeTitle }}</span><span style="display:block;font-size:13px;color:#4A5468;margin-top:2px">23 dek · indi {{ alertPrice }} · düşəndə xəbər veririk</span></span>
+      <button onClick="{{ h.toggleAlert }}" style="height:44px;padding:0 14px;border-radius:14px;border:1px solid #868FA0;background:#FFFFFF;font-weight:600;font-size:14px">Dayandır</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ noAlert }}" hint-placeholder-val="{{ true }}">
+    <div style="text-align:center;padding:60px 32px;color:#4A5468;font-size:14px;line-height:1.5">İzlənilən qiymət yoxdur.<br>Uçuş nəticələrində «İzlə» düyməsinə toxunun.</div>
+  </sc-if>
+  <div style="height:120px"></div>
+</sc-if>
+
+<sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:60px 20px 16px 20px;display:flex;align-items:center;gap:14px">
+    <span style="width:56px;height:56px;border-radius:28px;background:#EAF0FF;color:#1840E0;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center">EA</span>
+    <span><span style="display:block;font-family:'Inter Tight',Inter,sans-serif;font-size:22px;font-weight:700">Elvin A.</span><span style="font-size:13px;color:#4A5468">elvin@[email]</span></span>
+  </div>
+  <div style="margin:0 16px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;overflow:hidden">
+    <button onClick="{{ h.soon }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px;border:0;border-bottom:1px solid #EEF1F6;background:transparent;text-align:left;font-size:15px"><span>Sərnişin məlumatları</span><span style="color:#5A6478">2</span></button>
+    <button onClick="{{ h.soon }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px;border:0;border-bottom:1px solid #EEF1F6;background:transparent;text-align:left;font-size:15px"><span>Ödəniş kartları</span><span style="color:#5A6478">•••• 4821</span></button>
+    <button onClick="{{ h.soon }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px;border:0;border-bottom:1px solid #EEF1F6;background:transparent;text-align:left;font-size:15px"><span>Dil və valyuta</span><span style="color:#5A6478">Azərbaycan · ₼</span></button>
+    <button onClick="{{ h.soon }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px;border:0;background:transparent;text-align:left;font-size:15px"><span><span style="display:block">iTerra Business</span><span style="font-size:12px;color:#4A5468">Şirkətiniz üçün korporativ səfərlər</span></span><span style="color:#1840E0;font-weight:600">Qoşul</span></button>
+  </div>
+  <div style="height:120px"></div>
+</sc-if>
+
+</div>
+
+<!-- ============ FIXED BARS ============ -->
+<sc-if value="{{ isFlights }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:16px;right:16px;bottom:24px;background:#0E1630;color:#FFFFFF;border-radius:20px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(14,22,48,0.25)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg>
+    <div style="flex:1;font-size:13px;line-height:1.35">{{ alertText }}</div>
+    <button onClick="{{ h.toggleAlert }}" aria-pressed="{{ alertSel }}" style="height:44px;padding:0 16px;border-radius:14px;border:0;background:#FFFFFF;color:#0E1630;font-weight:600;font-size:14px">{{ alertBtn }}</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isHotel }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-top:1px solid #E3E7EF;padding:14px 16px 28px 16px;display:flex;align-items:center;gap:12px">
+    <div style="flex:1"><div style="font-size:12px;color:#5A6478">4 gecə, vergilər daxil</div><div style="font-size:22px;font-weight:700">{{ hotelFrom }}<span style="font-size:14px;font-weight:600">-dən</span></div><div style="font-size:12px;color:#0A6B52;font-weight:600">{{ hotelFromInst }}</div></div>
+    <button onClick="{{ h.rates }}" style="height:52px;padding:0 24px;border:0;border-radius:16px;background:#1840E0;color:#FFFFFF;font-weight:600;font-size:16px">Otaq seç</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isRates }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-top:1px solid #E3E7EF;padding:14px 16px 28px 16px;display:flex;align-items:center;gap:12px">
+    <div style="flex:1"><div style="font-size:12px;color:#5A6478">Otel, 4 gecə, vergilər daxil</div><div style="font-size:22px;font-weight:700">{{ ratePriceTxt }}</div></div>
+    <button onClick="{{ h.checkout }}" style="height:52px;padding:0 24px;border:0;border-radius:16px;background:#1840E0;color:#FFFFFF;font-weight:600;font-size:16px">Davam et</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-top:1px solid #E3E7EF;padding:12px 16px 28px 16px">
+    <sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}"><div id="pay-hint" style="font-size:12px;color:#9A4A06;margin-bottom:8px">Davam etmək üçün ödəniş planının şərtləri ilə razılaşın.</div></sc-if>
+    <button onClick="{{ h.pay }}" disabled="{{ blocked }}" aria-describedby="pay-hint" style="{{ payBtnStyle }}">{{ payBtn }}</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+  <nav aria-label="Əsas menyu" style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#FFFFFF;border-top:1px solid #E3E7EF;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-top:8px;box-sizing:border-box">
+    <button onClick="{{ nv.home.pick }}" aria-current="{{ nv.home.current }}" aria-label="{{ nv.home.aria }}" style="{{ nv.home.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v10h-5v-6H9v6H4z"/></svg>Əsas
+      <sc-if value="{{ nv.home.dot }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;left:50%;margin-left:8px;width:8px;height:8px;border-radius:4px;background:#1840E0"></span></sc-if>
+    </button>
+    <button onClick="{{ nv.trips.pick }}" aria-current="{{ nv.trips.current }}" aria-label="{{ nv.trips.aria }}" style="{{ nv.trips.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/></svg>Səfərlərim
+      <sc-if value="{{ nv.trips.dot }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;left:50%;margin-left:8px;width:8px;height:8px;border-radius:4px;background:#1840E0"></span></sc-if>
+    </button>
+    <button onClick="{{ nv.favs.pick }}" aria-current="{{ nv.favs.current }}" aria-label="{{ nv.favs.aria }}" style="{{ nv.favs.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Seçilmişlər
+      <sc-if value="{{ nv.favs.dot }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;left:50%;margin-left:8px;width:8px;height:8px;border-radius:4px;background:#1840E0"></span></sc-if>
+    </button>
+    <button onClick="{{ nv.prices.pick }}" aria-current="{{ nv.prices.current }}" aria-label="{{ nv.prices.aria }}" style="{{ nv.prices.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg>Qiymətlər
+      <sc-if value="{{ nv.prices.dot }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;left:50%;margin-left:8px;width:8px;height:8px;border-radius:4px;background:#1840E0"></span></sc-if>
+    </button>
+    <button onClick="{{ nv.profile.pick }}" aria-current="{{ nv.profile.current }}" aria-label="{{ nv.profile.aria }}" style="{{ nv.profile.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil
+      <sc-if value="{{ nv.profile.dot }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;left:50%;margin-left:8px;width:8px;height:8px;border-radius:4px;background:#1840E0"></span></sc-if>
+    </button>
+  </nav>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div role="status" aria-live="polite" style="position:absolute;left:24px;right:24px;bottom:104px;background:#0E1630;color:#FFFFFF;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.4;text-align:center;box-shadow:0 10px 30px rgba(14,22,48,0.25)">{{ toast }}</div>
+</sc-if>
+</div>
+</template>
+<script>
+window.onerror=function(m,u,l,c){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='Xəta / Ошибка: '+m+(l?' (sətir '+l+')':'');}};
+</script>
+<script>
+// Minimal DC runtime: {{ path }} holes, sc-if, sc-for, onClick/onChange, ref.
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(u) { this.state = Object.assign({}, this.state, typeof u === 'function' ? u(this.state) : u); this.__render(); }
+  forceUpdate() { this.__render(); }
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'home', tab: 'flight', swapped: false, day: 2, sort: 'cheap', alertOn: false,
+      flight: null, freeOnly: true, scoreOnly: false, view: 'list', favs: {}, hotel: 'artemis',
+      rate: 'free', pay: 'inst', agreed: false, booked: null, toast: '' };
+    this.scrollerRef = (el) => { this.sc = el; };
+  }
+  componentDidUpdate() {
+    if (this.lastScreen !== this.state.screen) {
+      this.lastScreen = this.state.screen;
+      if (this.sc) this.sc.scrollTop = 0;
+    }
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(msg) {
+    clearTimeout(this.tt);
+    this.setState({ toast: msg });
+    this.tt = setTimeout(() => this.setState({ toast: '' }), 2400);
+  }
+  go(screen, extra) { this.setState(Object.assign({ screen: screen, toast: '' }, extra || {})); }
+  fmt(n) {
+    const s = (Math.round(n * 100) / 100).toFixed(2).split('.');
+    const i = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+    return (s[1] === '00' ? i : i + ',' + s[1]) + '\u00a0₼';
+  }
+  renderVals() {
+    const S = this.state, fmt = (n) => this.fmt(n);
+    const blue = '#1840E0';
+    const chip = (on) => 'height:44px;padding:0 16px;border-radius:22px;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap;' + (on ? 'border:0;background:#0E1630;color:#FFFFFF;font-weight:600' : 'border:1px solid #DDE2EC;background:#FFFFFF;color:#0E1630');
+    const radioBox = (on) => 'width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;text-align:left;' + (on ? 'border:2px solid #1840E0;background:#F2F5FF;margin:0' : 'border:1px solid #E3E7EF;background:#FFFFFF;margin:1px 0');
+    const radioDot = (on) => 'width:22px;height:22px;border-radius:11px;flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid ' + (on ? blue : '#7A8496');
+    const radioIn = (on) => on ? 'width:10px;height:10px;border-radius:5px;background:#1840E0' : 'width:0;height:0';
+
+    // ---------- data ----------
+    const days = [
+      { w: 'B.e.', long: 'Bazar ertəsi', d: 21, delta: 87 }, { w: 'Ç.a.', long: 'Çərşənbə axşamı', d: 22, delta: -37 },
+      { w: 'Ç.', long: 'Çərşənbə', d: 23, delta: 0 }, { w: 'C.a.', long: 'Cümə axşamı', d: 24, delta: 55 }, { w: 'C.', long: 'Cümə', d: 25, delta: 165 }];
+    const flights = [
+      { id: 'a', letter: 'A', air: '[Aviaşirkət A]', dep: '07:40', arr: '13:05', plus: false, dur: '7 s 25 d', mins: 445, stops: '1 transfer · IST', direct: false, bag: 'Baqaj 23 kq daxil', base: 655, logo: '#EAF0FF', logoC: '#1840E0' },
+      { id: 'b', letter: 'B', air: '[Aviaşirkət B]', dep: '10:15', arr: '13:05', plus: false, dur: '5 s 50 d', mins: 350, stops: 'Birbaşa', direct: true, bag: 'Yalnız əl yükü', base: 812, logo: '#FFF0E0', logoC: '#9A4A06' },
+      { id: 'c', letter: 'C', air: '[Aviaşirkət C]', dep: '18:30', arr: '01:40', plus: true, dur: '9 s 10 d', mins: 550, stops: '1 transfer · FRA', direct: false, bag: 'Baqaj 23 kq daxil', base: 698, logo: '#EEEAF6', logoC: '#4B3F63' }];
+    const hotels = [
+      { id: 'artemis', name: 'Hotel Artemis Amsterdam', short: 'Artemis', kind: '4 ulduzlu otel', area: 'Slotervaart', score: '8,7', s: 8.7, word: 'Əla', reviews: '1 248', free: true, rates: [620, 680, 740], tint: '#E6DCCF', tc: '#5B4A35', x: 40, y: 170 },
+      { id: 'canal', name: 'Canal House Amsterdam', short: 'Canal House', kind: 'Butik otel', area: 'Centrum', score: '9,1', s: 9.1, word: 'Möhtəşəm', reviews: '864', free: true, rates: [790, 840, 890], tint: '#D6E2D9', tc: '#2F4A39', x: 190, y: 250 },
+      { id: 'parkside', name: 'Parkside Hotel', short: 'Parkside', kind: '4 ulduzlu otel', area: 'Oud-Zuid', score: '8,5', s: 8.5, word: 'Çox yaxşı', reviews: '2 015', free: true, rates: [700, 760, 820], tint: '#DCDDEB', tc: '#3A3D5C', x: 120, y: 400 },
+      { id: 'pijp', name: '[Otel adı]', short: 'Otel', kind: '3 ulduzlu otel', area: 'De Pijp', score: '8,2', s: 8.2, word: 'Çox yaxşı', reviews: '530', free: false, rates: [540, 590, 650], tint: '#EEE2D6', tc: '#5B4A35', x: 240, y: 330 }];
+    const rateDefs = [
+      { id: 'std', idx: 0, name: 'Standart', cond: 'Geri qaytarılmır', bad: true, meal: 'Yeməksiz' },
+      { id: 'free', idx: 1, name: 'Pulsuz ləğv', cond: '22 dekabradək pulsuz ləğv', bad: false, meal: 'Yeməksiz' },
+      { id: 'bf', idx: 2, name: 'Səhər yeməyi daxil', cond: '22 dekabradək pulsuz ləğv', bad: false, meal: 'Səhər yeməyi 2 nəfər üçün' }];
+    const tours = [
+      { city: 'Antalya', dates: '2–9 okt', what: '7 gecə · Hər şey daxil', price: 1899, tint: '#D9E6F2', tc: '#3B4C63' },
+      { city: 'Batumi', dates: '17–21 sen', what: '4 gecə · Həftəsonu', price: 899, tint: '#E4DDF0', tc: '#4B3F63' }];
+
+    const dayDelta = days[S.day].delta;
+    const fromCity = S.swapped ? 'Amsterdam' : 'Bakı', fromCode = S.swapped ? 'AMS' : 'GYD';
+    const toCity = S.swapped ? 'Bakı' : 'Amsterdam', toCode = S.swapped ? 'GYD' : 'AMS';
+    const fPrice = (f) => f.base + dayDelta;
+
+    // ---------- handlers ----------
+    const h = {
+      home: () => this.go('home'), flights: () => this.go('flights', { tab: 'flight' }), tours: () => this.go('tours'),
+      hotels: () => this.go('hotels'), hotel: () => this.go('hotel'), rates: () => this.go('rates'), checkout: () => this.go('checkout'),
+      trips: () => this.go('trips'), prices: () => this.go('prices'), profile: () => this.go('profile'),
+      restart: () => this.go('home', { flight: null }),
+      hotelsBack: () => this.go(S.flight ? 'flights' : 'home'),
+      search: () => { if (S.tab === 'flight') this.go('flights'); else if (S.tab === 'hotel') this.go('hotels', { flight: null }); else this.go('tours'); },
+      swap: () => this.setState({ swapped: !S.swapped }),
+      soon: () => this.say('Bu prototipdə bu seçim sabitdir.'),
+      soonTour: () => this.say('Tur səhifəsi növbəti mərhələdə hazırlanacaq.'),
+      toggleAlert: () => { const on = !S.alertOn; this.setState({ alertOn: on }); this.say(on ? 'Qiymət izlənilir. Düşəndə bildiriş göndərəcəyik.' : 'Qiymət izləmə dayandırıldı.'); },
+      viewList: () => this.setState({ view: 'list' }), viewMap: () => this.setState({ view: 'map' }),
+      viewMapFromHotel: () => this.go('hotels', { view: 'map' }),
+      toggleFree: () => this.setState({ freeOnly: !S.freeOnly }), toggleScore: () => this.setState({ scoreOnly: !S.scoreOnly }),
+      clearFilters: () => this.setState({ freeOnly: false, scoreOnly: false }),
+      toggleAgree: () => this.setState({ agreed: !S.agreed }),
+      pay: () => {
+        const hh = hotels.find((x) => x.id === S.hotel), fl = flights.find((x) => x.id === S.flight);
+        this.go('done', { booked: { hotel: S.hotel, rate: S.rate, flight: S.flight, pay: S.pay, day: S.day } });
+      }
+    };
+    const toggleFav = (id) => { const f = Object.assign({}, S.favs); if (f[id]) delete f[id]; else f[id] = true; this.setState({ favs: f }); this.say(f[id] ? 'Seçilmişlərə əlavə edildi.' : 'Seçilmişlərdən çıxarıldı.'); };
+
+    // ---------- home ----------
+    const tabs = [['flight', 'Uçuş'], ['hotel', 'Otel'], ['tour', 'Tur paketi']].map(([id, label]) => ({
+      label: label, sel: S.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }),
+      style: 'height:44px;border:0;border-radius:12px;font-size:14px;' + (S.tab === id ? 'background:#FFFFFF;box-shadow:0 1px 3px rgba(14,22,48,0.1);font-weight:600;color:#0E1630' : 'background:transparent;font-weight:500;color:#4A5468') }));
+    const tourList = tours.map((t) => ({ city: t.city, dates: t.dates, what: t.what, price: fmt(t.price), inst: '4 × ' + fmt(t.price / 4), img: t.city + ' şəkli',
+      imgStyle: 'display:flex;width:100%;height:132px;background:' + t.tint + ';color:' + t.tc + ';font-size:12px;align-items:center;justify-content:center' }));
+
+    // ---------- flights ----------
+    const dayPrices = days.map((d) => Math.min.apply(null, flights.map((f) => f.base + d.delta)));
+    const minDay = Math.min.apply(null, dayPrices);
+    const dayList = days.map((d, i) => {
+      const sel = i === S.day, cheap = dayPrices[i] === minDay;
+      return { label: d.w + ' ' + d.d, price: String(dayPrices[i]), cheap: cheap, sel: sel ? 'true' : 'false',
+        aria: d.long + ', ' + d.d + ' dekabr: ən aşağı ' + dayPrices[i] + ' manat' + (cheap ? ', ən ucuz gün' : '') + (sel ? ', seçilib' : ''),
+        pick: () => this.setState({ day: i }),
+        topStyle: 'display:block;font-size:12px;' + (sel ? 'color:#1840E0;font-weight:600' : cheap ? 'color:#0A6B52' : 'color:#5A6478'),
+        style: 'border-radius:12px;padding:7px 0;' + (sel ? 'border:2px solid #1840E0;background:#EAF0FF;color:#0E1630' : cheap ? 'border:1px solid #0A6B52;background:#E3F4EE;color:#0A6B52;margin:1px' : 'border:1px solid #E3E7EF;background:#FFFFFF;color:#0E1630;margin:1px') };
+    });
+    let fl = flights.slice();
+    if (S.sort === 'direct') fl = fl.filter((f) => f.direct);
+    if (S.sort === 'fast') fl.sort((a, b) => a.mins - b.mins); else fl.sort((a, b) => fPrice(a) - fPrice(b));
+    const cheapestId = flights.slice().sort((a, b) => fPrice(a) - fPrice(b))[0].id;
+    const fastestId = flights.slice().sort((a, b) => a.mins - b.mins)[0].id;
+    const flightList = fl.map((f) => {
+      const p = fPrice(f), tag = f.id === cheapestId ? 'Ən ucuz' : f.id === fastestId ? 'Ən sürətli' : '';
+      return { letter: f.letter, air: f.air, dep: S.swapped ? f.dep : f.dep, arr: f.arr, plus: f.plus, dur: f.dur, stops: f.stops, bag: f.bag,
+        depCode: fromCode, arrCode: toCode, price: fmt(p), inst: 'və ya 4 × ' + fmt(p / 4), hasTag: !!tag, tag: tag,
+        aria: f.air + ', ' + f.dep + '–' + f.arr + ', ' + f.stops + ', ' + p + ' manat. Seç',
+        tagStyle: 'font-size:12px;font-weight:600;border-radius:8px;padding:4px 8px;' + (tag === 'Ən ucuz' ? 'color:#0A6B52;background:#E3F4EE' : 'color:#1840E0;background:#EAF0FF'),
+        stopStyle: 'font-size:12px;' + (f.direct ? 'color:#0A6B52;font-weight:600' : 'color:#4A5468'),
+        logoStyle: 'width:28px;height:28px;border-radius:8px;background:' + f.logo + ';color:' + f.logoC + ';font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center',
+        pick: () => this.go('hotels', { flight: f.id }) };
+    });
+    const sorts = [['cheap', 'Ən ucuz'], ['fast', 'Ən sürətli'], ['direct', 'Birbaşa']].map(([id, label]) => ({ label: label, sel: S.sort === id ? 'true' : 'false', style: chip(S.sort === id), pick: () => this.setState({ sort: id }) }));
+    const pickedFlight = flights.find((x) => x.id === S.flight);
+
+    // ---------- hotels ----------
+    const priceIdx = S.freeOnly ? 1 : 0;
+    let hl = hotels.filter((x) => (!S.freeOnly || x.free) && (!S.scoreOnly || x.s >= 8.5));
+    const hotelList = hl.map((x) => {
+      const fav = !!S.favs[x.id], p = x.rates[priceIdx];
+      return { name: x.name, short: x.short, kind: x.kind, area: x.area, score: x.score, word: x.word, reviews: x.reviews,
+        price: fmt(p), freeTxt: x.free ? 'Pulsuz ləğv mümkündür' : 'Yalnız geri qaytarılmayan tarif',
+        freeStyle: 'font-size:12px;font-weight:600;margin-top:6px;color:' + (x.free ? '#0A6B52' : '#9A4A06'),
+        thumbStyle: 'width:96px;min-height:120px;flex-shrink:0;border-radius:14px;background:' + x.tint + ';color:' + x.tc + ';font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center',
+        favSel: fav ? 'true' : 'false', favLabel: x.name + (fav ? ' — seçilmişlərdən çıxar' : ' — seçilmişlərə əlavə et'),
+        heartFill: fav ? '#E5484D' : 'none', heartStroke: fav ? '#E5484D' : '#0E1630',
+        fav: () => toggleFav(x.id), open: () => this.go('hotel', { hotel: x.id }),
+        pinLabel: x.name + ', ' + p + ' manat',
+        pinStyle: 'position:absolute;left:' + x.x + 'px;top:' + x.y + 'px;height:36px;padding:0 12px;border-radius:18px;border:2px solid #FFFFFF;background:' + (x.id === S.hotel ? '#0E1630' : blue) + ';color:#FFFFFF;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(14,22,48,0.25)' };
+    });
+
+    // ---------- hotel / rates ----------
+    const H = hotels.find((x) => x.id === S.hotel);
+    const hFav = !!S.favs[H.id];
+    const rateList = rateDefs.filter((r) => H.free || r.id === 'std').map((r) => {
+      const on = r.id === S.rate, p = H.rates[r.idx];
+      return { name: r.name, cond: r.cond, meal: r.meal, price: fmt(p), inst: '4 × ' + fmt(p / 4), checked: on ? 'true' : 'false',
+        condStyle: 'display:block;font-size:13px;margin-top:3px;color:' + (r.bad ? '#9A4A06' : '#0A6B52'),
+        pick: () => this.setState({ rate: r.id }), boxStyle: radioBox(on), dotStyle: radioDot(on), dotInner: radioIn(on) };
+    });
+    const rateId = (!H.free && S.rate !== 'std') ? 'std' : S.rate;
+    const rDef = rateDefs.find((r) => r.id === rateId);
+    const hotelPrice = H.rates[rDef.idx];
+
+    // ---------- checkout ----------
+    const lines = [];
+    const bookedFlight = S.flight ? flights.find((x) => x.id === S.flight) : null;
+    if (bookedFlight) lines.push({ title: 'Uçuş · ' + fromCity + ' → ' + toCity, sub: bookedFlight.air + ' · ' + days[S.day].d + ' dek, ' + bookedFlight.dep + ' · gediş-dönüş, 2 nəfər', price: fmt(fPrice(bookedFlight)) });
+    lines.push({ title: H.name, sub: 'Delüks otaq · ' + rDef.name + ' · 23–27 dek', price: fmt(hotelPrice) });
+    const total = (bookedFlight ? fPrice(bookedFlight) : 0) + hotelPrice;
+    const inst = S.pay === 'inst';
+    const blocked = inst && !S.agreed;
+    const q = total / 4;
+    const payOpts = [
+      { id: 'full', name: 'Tam ödəniş', sub: 'Bu gün ' + fmt(total) },
+      { id: 'inst', name: '4 hissəyə böl · [Bank]', sub: 'Bu gün ' + fmt(q) + ', sonra ayda ' + fmt(q) }].map((p) => ({
+        name: p.name, sub: p.sub, checked: S.pay === p.id ? 'true' : 'false', pick: () => this.setState({ pay: p.id }),
+        boxStyle: radioBox(S.pay === p.id), dotStyle: radioDot(S.pay === p.id), dotInner: radioIn(S.pay === p.id) }));
+    const schedule = ['Bu gün', '21 yan', '21 fev', '21 mar'].map((w, i) => ({ when: w, amount: fmt(q),
+      style: 'border-radius:12px;padding:8px 4px;text-align:center;background:' + (i === 0 ? '#EAF0FF' : '#F3F5F9'),
+      labelStyle: 'font-size:12px;' + (i === 0 ? 'color:#1840E0;font-weight:600' : 'color:#5A6478') }));
+
+    // ---------- tabs ----------
+    const navDefs = [
+      ['home', 'Əsas', 'Əsas', 'M4 10l8-6 8 6v10h-5v-6H9v6H4z'],
+      ['trips', 'Səfərlərim', 'Səfərlərim', 'M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z'],
+      ['favs', 'Seçilmişlər', 'Seçilmişlər', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+      ['prices', 'Qiymətlər', 'Qiymət izləmə', 'M4 17l5-5 4 3 7-8M15 7h5v5'],
+      ['profile', 'Profil', 'Profil', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0']];
+    const navScreens = ['home', 'trips', 'favs', 'prices', 'profile'];
+    const nv = {};
+    navDefs.forEach(([id, label, aria]) => {
+      const on = S.screen === id;
+      nv[id] = { aria: aria, current: on ? 'page' : 'false',
+        dot: (id === 'trips' && !!S.booked && !on) || (id === 'favs' && Object.keys(S.favs).length > 0 && !on),
+        pick: () => this.go(id),
+        style: 'position:relative;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:0;' + (on ? 'color:#1840E0;font-weight:600' : 'color:#4A5468') };
+    });
+    const favList = hotels.filter((x) => S.favs[x.id]).map((x) => ({ name: x.name, area: x.area, score: x.score, price: fmt(x.rates[1] || x.rates[0]),
+      open: () => this.go('hotel', { hotel: x.id }), miniStyle: 'width:56px;height:56px;border-radius:12px;flex-shrink:0;background:' + x.tint }));
+
+    const sc = S.screen;
+    const alertPrice = fmt(Math.min.apply(null, flights.map((f) => f.base)));
+    return {
+      h: h, scrollerRef: this.scrollerRef,
+      isHome: sc === 'home', isTours: sc === 'tours', isFlights: sc === 'flights', isHotels: sc === 'hotels', isHotel: sc === 'hotel',
+      isRates: sc === 'rates', isCheckout: sc === 'checkout', isDone: sc === 'done', isTrips: sc === 'trips', isFavs: sc === 'favs',
+      isPrices: sc === 'prices', isProfile: sc === 'profile', showNav: navScreens.indexOf(sc) >= 0,
+      tabs: tabs, tabFlight: S.tab === 'flight', tabHotel: S.tab === 'hotel', tabTour: S.tab === 'tour',
+      fromCity: fromCity, fromCode: fromCode, toCity: toCity, toCode: toCode,
+      fromLabel: 'Haradan: ' + fromCity, toLabel: 'Haraya: ' + toCity,
+      swapStyle: 'position:absolute;right:16px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:22px;border:1px solid #868FA0;background:#FFFFFF;display:flex;align-items:center;justify-content:center;transition:transform 200ms ease-out;transform:rotate(' + (S.swapped ? 180 : 0) + 'deg)',
+      dateLabel: S.tab === 'flight' ? 'Gediş – dönüş' : S.tab === 'hotel' ? 'Giriş – çıxış' : 'Ay',
+      dateValue: S.tab === 'tour' ? 'Sentyabr – Oktyabr' : '23 – 27 dek',
+      paxLabel: S.tab === 'flight' ? 'Sərnişin, sinif' : S.tab === 'hotel' ? 'Qonaq, otaq' : 'Səyahətçi',
+      paxValue: S.tab === 'flight' ? '2 · Ekonom' : S.tab === 'hotel' ? '2 · 1 otaq' : '2 nəfər',
+      searchLabel: S.tab === 'flight' ? 'Uçuş axtar' : S.tab === 'hotel' ? 'Otel axtar' : 'Tur axtar',
+      tours: tourList, bellLabel: S.alertOn ? 'Bildirişlər: 1 qiymət izlənilir' : 'Bildirişlər',
+      routeTitle: fromCity + ' → ' + toCity, flightSub: days[S.day].d + '–27 dek · 2 sərnişin · Ekonom',
+      days: dayList, sorts: sorts, flightList: flightList, flightCount: flightList.length + ' variant',
+      alertOn: S.alertOn, noAlert: !S.alertOn, alertSel: S.alertOn ? 'true' : 'false', alertPrice: alertPrice,
+      alertText: S.alertOn ? 'Qiymət izlənilir. Düşəndə xəbər verəcəyik.' : 'Qiymət düşəndə xəbər verək?',
+      alertBtn: S.alertOn ? 'Dayandır' : 'İzlə',
+      flightPicked: !!pickedFlight, flightShort: pickedFlight ? pickedFlight.air + ', ' + days[S.day].d + ' dek ' + pickedFlight.dep : '',
+      listView: S.view === 'list', mapView: S.view === 'map', listSel: S.view === 'list' ? 'true' : 'false', mapSel: S.view === 'map' ? 'true' : 'false',
+      listTabStyle: 'height:38px;padding:0 16px;border:0;border-radius:11px;font-size:14px;' + (S.view === 'list' ? 'background:#FFFFFF;box-shadow:0 1px 3px rgba(14,22,48,0.1);font-weight:600;color:#0E1630' : 'background:transparent;color:#4A5468'),
+      mapTabStyle: 'height:38px;padding:0 16px;border:0;border-radius:11px;font-size:14px;' + (S.view === 'map' ? 'background:#FFFFFF;box-shadow:0 1px 3px rgba(14,22,48,0.1);font-weight:600;color:#0E1630' : 'background:transparent;color:#4A5468'),
+      freeOnly: S.freeOnly, scoreOnly: S.scoreOnly, freeSel: S.freeOnly ? 'true' : 'false', scoreSel: S.scoreOnly ? 'true' : 'false',
+      freeStyle: chip(S.freeOnly), scoreStyle: chip(S.scoreOnly),
+      hotelList: hotelList, noHotels: hotelList.length === 0, hotelCount: hotelList.length + ' otel',
+      hotel: H, hotelFav: () => toggleFav(H.id), hotelFavSel: hFav ? 'true' : 'false', hotelFavLabel: hFav ? 'Seçilmişlərdən çıxar' : 'Seçilmişlərə əlavə et',
+      hotelHeartFill: hFav ? '#E5484D' : 'none', hotelHeartStroke: hFav ? '#E5484D' : '#0E1630',
+      hotelHeroStyle: 'position:absolute;top:0;right:0;bottom:0;left:0;background:' + H.tint + ';color:' + H.tc + ';font-size:13px;display:flex;align-items:center;justify-content:center',
+      hotelHeroLabel: H.short + ' — əsas şəkil',
+      hotelPolicy: H.free ? 'Pulsuz ləğv olunan tariflər var: 22 dekabradək ləğv etsəniz, pulun hamısı qaytarılır.' : 'Bu oteldə yalnız geri qaytarılmayan tarif var.',
+      hotelPolicyColor: H.free ? '#0A6B52' : '#9A4A06',
+      hotelFrom: fmt(H.rates[0]).replace('\u00a0₼', '') + '\u00a0₼', hotelFromInst: 'və ya 4 × ' + fmt(H.rates[0] / 4),
+      rates: rateList, rateWarn: rateId === 'std', ratePriceTxt: fmt(hotelPrice),
+      lines: lines, totalTxt: fmt(total), payOpts: payOpts, payInst: inst, schedule: schedule, agreed: !!S.agreed, blocked: blocked,
+      nonRefInst: inst && rateId === 'std',
+      payBtn: inst ? 'Bu gün ' + fmt(q) + ' ödə' : fmt(total) + ' ödə',
+      payBtnStyle: 'width:100%;height:54px;border-radius:16px;border:0;font-weight:600;font-size:16px;' + (blocked ? 'background:#D5DAE4;color:#4A5468;cursor:not-allowed' : 'background:#1840E0;color:#FFFFFF'),
+      paidLabel: S.booked && S.booked.pay === 'inst' ? 'Bu gün ödənildi (1/4)' : 'Ödənildi',
+      paidTxt: S.booked && S.booked.pay === 'inst' ? fmt(q) : fmt(total),
+      booked: !!S.booked, noTrips: !S.booked,
+      tripPayNote: S.booked && S.booked.pay === 'inst' ? 'Növbəti ödəniş: 21 yanvar · ' + fmt(q) : 'Tam ödənilib',
+      favList: favList, noFavs: favList.length === 0,
+      nv: nv, hasToast: !!S.toast, toast: S.toast
+    };
+  }
+}
+(function () {
+  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+  function look(scope, path) {
+    path = path.trim();
+    if (path === 'true') return true; if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function str(v) { return v == null ? '' : String(v); }
+  function renderNodes(nodes, scope, out) { for (var i = 0; i < nodes.length; i++) renderNode(nodes[i], scope, out); }
+  function renderNode(n, scope, out) {
+    if (n.nodeType === 3) { out.appendChild(document.createTextNode(n.nodeValue.replace(HOLE, function (_, p) { return str(look(scope, p)); }))); return; }
+    if (n.nodeType !== 1) return;
+    var tag = n.localName;
+    if (tag === 'sc-if') { var m = WHOLE.exec(n.getAttribute('value') || ''); if (m && look(scope, m[1])) renderNodes(n.childNodes, scope, out); return; }
+    if (tag === 'sc-for') {
+      var lm = WHOLE.exec(n.getAttribute('list') || ''), list = lm ? look(scope, lm[1]) : null, as = n.getAttribute('as') || 'item';
+      (list || []).forEach(function (item, idx) { var s = Object.create(scope); s[as] = item; s.$index = idx; renderNodes(n.childNodes, s, out); });
+      return;
+    }
+    var el = n.namespaceURI === 'http://www.w3.org/2000/svg' ? document.createElementNS(n.namespaceURI, tag) : document.createElement(tag);
+    for (var a = 0; a < n.attributes.length; a++) {
+      var at = n.attributes[a], name = at.name, val = at.value, w = WHOLE.exec(val);
+      if (name.indexOf('hint-') === 0) continue;
+      if (name === 'ref') { var rf = w && look(scope, w[1]); if (typeof rf === 'function') rf(el); continue; }
+      if (name.indexOf('on') === 0 && w) { var fn = look(scope, w[1]); if (typeof fn === 'function') el.addEventListener(name.slice(2), fn); continue; }
+      if ((name === 'checked' || name === 'disabled') && w) { el[name] = !!look(scope, w[1]); if (el[name]) el.setAttribute(name, ''); continue; }
+      var v = val.replace(HOLE, function (_, p) { return str(look(scope, p)); });
+      try { el.setAttribute(name, v); } catch (e) {}
+    }
+    renderNodes((tag === 'template' ? n.content : n).childNodes, scope, el);
+    out.appendChild(el);
+  }
+  var tplNodes = document.getElementById('tpl').content.childNodes;
+  var app = document.getElementById('app');
+  var comp = new Component({});
+  comp.__render = function () {
+    var sc = comp.sc, top = sc ? sc.scrollTop : 0, prevScreen = comp.__screen;
+    var frag = document.createDocumentFragment();
+    renderNodes(tplNodes, comp.renderVals(), frag);
+    while (app.firstChild) app.removeChild(app.firstChild);
+    app.appendChild(frag);
+    if (comp.sc && comp.state.screen === prevScreen) comp.sc.scrollTop = top;
+    comp.__screen = comp.state.screen;
+    if (comp.componentDidUpdate) comp.componentDidUpdate();
+  };
+  var stage = document.getElementById('stage');
+  function fit() {
+    var de = document.documentElement;
+    var W = window.innerWidth || de.clientWidth || 390;
+    var vv = window.visualViewport;
+    var H = (vv && vv.height) || window.innerHeight || de.clientHeight || 0;
+    if (W < 200) W = 390;
+    var sw = (window.screen && window.screen.width) || W;
+    var phone = W < 560 || sw < 560;
+    document.body.classList.toggle('phone', phone);
+    var root = app.firstElementChild;
+    var k, h;
+    if (phone) {
+      k = W / 390;
+      h = H > 300 ? Math.round(H / k) : 844;
+      app.style.width = '390px';
+    } else {
+      k = H > 300 ? Math.min(1, (H - 40) / 844) : 1;
+      h = 844;
+      app.style.width = '390px';
+    }
+    if (root) root.style.height = h + 'px';
+    app.style.height = h + 'px';
+    app.style.transform = app.style.webkitTransform = 'scale(' + k + ')';
+    stage.style.height = Math.ceil(h * k) + (phone ? 0 : 40) + 'px';
+    if (!phone) { app.style.marginRight = (390 * k - 390) + 'px'; } else { app.style.marginRight = '0'; }
+  }
+  var baseRender = comp.__render;
+  comp.__render = function () { baseRender(); fit(); };
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+  window.addEventListener('load', fit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  setTimeout(fit, 50); setTimeout(fit, 500);
+  comp.__render();
+  if (comp.componentDidMount) comp.componentDidMount();
+})();
+</script>
+</body>
+</html>
